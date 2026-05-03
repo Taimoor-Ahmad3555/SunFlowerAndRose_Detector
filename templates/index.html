@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Upload any image and get an instant AI prediction — rose, sunflower, or garbage — using a fine-tuned ResNet50 model." />
+    <title>Image Classifier — AI Recognition (Rose · Sunflower · Garbage)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <!-- Animated background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <main class="container">
+        <!-- Hero Card -->
+        <div class="card fade-in">
+            <!-- Header -->
+            <div class="card-header">
+                <div class="logo-icon">🔍</div>
+                <h1>Image Classifier</h1>
+                <p class="subtitle">Upload any image and let our AI classify it as a Rose, Sunflower, or Garbage.</p>
+                <div class="badge-row">
+                    <span class="badge">ResNet50</span>
+                    <span class="badge">Deep Learning</span>
+                    <span class="badge">3-Class Classifier</span>
+                </div>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <span class="alert-icon">⚠️</span>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Upload Form -->
+            <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div class="upload-zone" id="dropZone">
+                    <input type="file" name="image" id="imageInput" accept="image/*" hidden />
+                    <div class="upload-content" id="uploadContent">
+                        <div class="upload-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <p class="upload-text">Drag & drop your image here</p>
+                        <p class="upload-hint">or click to browse &nbsp;·&nbsp; JPG, PNG, WEBP</p>
+                    </div>
+                    <!-- Image preview -->
+                    <div class="preview-container" id="previewContainer" style="display:none;">
+                        <img id="previewImage" src="" alt="Preview" />
+                        <button type="button" class="remove-btn" id="removeBtn" title="Remove image">✕</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn" disabled>
+                    <span class="btn-text">Classify Image</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <!-- Supported classes -->
+            <div class="supported-classes">
+                <p class="supported-title">Supported Classes</p>
+                <div class="class-chips">
+                    <span class="chip chip-rose">🌹 Rose</span>
+                    <span class="chip chip-sunflower">🌻 Sunflower</span>
+                    <span class="chip chip-garbage">🗑️ Garbage</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            Built with TensorFlow &amp; Flask &nbsp;·&nbsp; Fine-tuned ResNet50 &nbsp;·&nbsp; 3-Class Classifier
+        </footer>
+    </main>
+
+    <script>
+        // ── DOM Elements ──────────────────────────────────────────────
+        const dropZone       = document.getElementById("dropZone");
+        const imageInput     = document.getElementById("imageInput");
+        const uploadContent  = document.getElementById("uploadContent");
+        const previewContainer = document.getElementById("previewContainer");
+        const previewImage   = document.getElementById("previewImage");
+        const removeBtn      = document.getElementById("removeBtn");
+        const submitBtn      = document.getElementById("submitBtn");
+        const uploadForm     = document.getElementById("uploadForm");
+
+        // ── Click to browse ───────────────────────────────────────────
+        dropZone.addEventListener("click", (e) => {
+            if (e.target !== removeBtn) imageInput.click();
+        });
+
+        // ── File chosen via input ─────────────────────────────────────
+        imageInput.addEventListener("change", () => {
+            if (imageInput.files.length) showPreview(imageInput.files[0]);
+        });
+
+        // ── Drag & Drop ──────────────────────────────────────────────
+        dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+        dropZone.addEventListener("dragleave", ()  => dropZone.classList.remove("drag-over"));
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("drag-over");
+            if (e.dataTransfer.files.length) {
+                imageInput.files = e.dataTransfer.files;
+                showPreview(e.dataTransfer.files[0]);
+            }
+        });
+
+        // ── Preview helpers ──────────────────────────────────────────
+        function showPreview(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                uploadContent.style.display  = "none";
+                previewContainer.style.display = "flex";
+                submitBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            imageInput.value = "";
+            previewContainer.style.display = "none";
+            uploadContent.style.display    = "flex";
+            submitBtn.disabled = true;
+        });
+
+        // ── Submit loading state ─────────────────────────────────────
+        uploadForm.addEventListener("submit", () => {
+            submitBtn.disabled  = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Analyzing…';
+        });
+    </script>
+</body>
+</html>

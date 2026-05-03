@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Result — Image Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <!-- Animated background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <main class="container">
+        <div class="card fade-in">
+            <!-- Header -->
+            <div class="card-header">
+                <div class="logo-icon">🔍</div>
+                <h1>Classification Result</h1>
+            </div>
+
+            <!-- Uploaded Image -->
+            <div class="result-image-wrapper">
+                <img src="{{ image_url }}" alt="Uploaded image" class="result-image" />
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- Final Prediction Banner                                 -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <div class="result-box
+                {% if label == 'rose' %}result-rose
+                {% elif label == 'sunflower' %}result-sunflower
+                {% elif label == 'garbage' %}result-garbage
+                {% endif %}">
+                <div class="result-emoji">{{ emoji }}</div>
+                <div class="result-details">
+                    <p class="result-label-title">Predicted Class</p>
+                    <h2 class="result-label">{{ label | capitalize }}</h2>
+                    <p class="result-sublabel confidence-inline">Confidence: <strong>{{ confidence }}%</strong></p>
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <!-- Probability Breakdown — All 3 Classes                   -->
+            <!-- ═══════════════════════════════════════════════════════ -->
+            <div class="prob-breakdown">
+                <p class="prob-breakdown-title">Probability Breakdown</p>
+                {% for cls, prob in probabilities.items() %}
+                <div class="prob-row {% if cls == label %}prob-row-winner{% endif %}">
+                    <span class="prob-class">
+                        {{ class_emoji.get(cls, '🔍') }} {{ cls | capitalize }}
+                        {% if cls == label %}<span class="winner-badge">✓ Top</span>{% endif %}
+                    </span>
+                    <div class="prob-bar-track">
+                        <div class="prob-bar-fill
+                            {% if cls == 'rose' %}bar-rose
+                            {% elif cls == 'sunflower' %}bar-sunflower
+                            {% elif cls == 'garbage' %}bar-garbage
+                            {% endif %}"
+                             style="--target-width: {{ prob }}%;">
+                        </div>
+                    </div>
+                    <span class="prob-value {% if cls == label %}prob-value-winner{% endif %}">{{ prob }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-row">
+                <a href="{{ url_for('index') }}" class="btn-primary" id="classifyAnotherBtn">
+                    <span class="btn-text">Classify Another</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+            </div>
+        </div>
+
+        <footer class="footer">
+            Built with TensorFlow &amp; Flask &nbsp;·&nbsp; Fine-tuned ResNet50 &nbsp;·&nbsp; 3-Class Classifier
+        </footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Keras/TensorFlow
+*.h5
+*.keras
+*.tflite
+
+# Dataset
+dataset/
+
+# Visual Studio Code
+.vscode/
+
+# Project Specific
+confusion_matrix.png
+training_history.png
