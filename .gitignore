@@ -21,3 +21,5 @@ dataset/
 # Project Specific
 confusion_matrix.png
 training_history.png
+static/uploads/*
+!static/uploads/.gitkeep
