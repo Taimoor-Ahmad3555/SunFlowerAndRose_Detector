@@ -1,4 +1,4 @@
-# AI Flower & Garbage Image Classifier
+# EcoVision AI: Intelligent Nature & Waste Classification
 
 This project provides a complete, clean, and modular pipeline for fine-tuning a pre-trained **MobileNetV2** model on a custom image classification dataset. It includes both a robust training script and a fully functional Flask web application to test the model.
 
